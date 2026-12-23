@@ -6,6 +6,7 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080
 const api = axios.create({
   baseURL: API_BASE_URL,
   withCredentials: true,
+  timeout: 90000, // Render free tier cold starts can take ~1 minute
   headers: {
     'Content-Type': 'application/json',
   },
@@ -43,6 +44,12 @@ api.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
     const message =
+      (error.code === 'ECONNABORTED'
+        ? 'The server is taking too long to wake up. Please try again in a minute.'
+        : null) ||
+      (!error.response
+        ? 'Could not reach the server. It may be waking up — please try again shortly.'
+        : null) ||
       error.response?.data?.message ||
       error.response?.data?.errors?.[0] ||
       error.message ||
