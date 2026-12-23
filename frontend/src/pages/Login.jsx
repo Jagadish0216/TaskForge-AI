@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
@@ -12,6 +12,7 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
+import { wakeBackend } from '../services/api';
 
 export const Login = () => {
   const [email, setEmail] = useState('');
@@ -20,6 +21,11 @@ export const Login = () => {
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
+
+  // Wake the (possibly spun-down) backend while the user reads the page.
+  useEffect(() => {
+    wakeBackend();
+  }, []);
 
   const handleAuthSuccess = (u) => {
     const roles = u?.roles || (u?.role ? [u.role] : []);
@@ -231,7 +237,7 @@ export const Login = () => {
               disabled={loading}
               className="w-full py-2.5 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs rounded-xl shadow-lg shadow-cyan-500/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50 mt-2"
             >
-              {loading ? 'Authenticating... (server may take ~1 min to wake)' : 'Sign In'}
+              {loading ? 'Authenticating... (server may take a few minutes to wake)' : 'Sign In'}
               <ArrowRight className="w-4 h-4" />
             </button>
           </form>
