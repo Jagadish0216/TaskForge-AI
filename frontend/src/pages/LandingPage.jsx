@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
@@ -18,11 +19,17 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { useTheme } from '../context/ThemeContext';
+import { wakeBackend } from '../services/api';
 
 export const LandingPage = () => {
   const { user } = useAuth();
   const { theme, setTheme } = useTheme();
   const navigate = useNavigate();
+
+  // Wake the (possibly spun-down) backend while the visitor reads the page.
+  useEffect(() => {
+    wakeBackend();
+  }, []);
 
   const toggleThemeMode = () => {
     if (theme === 'light') setTheme('dark');
