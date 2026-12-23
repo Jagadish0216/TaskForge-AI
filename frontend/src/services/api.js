@@ -6,7 +6,7 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080
 const api = axios.create({
   baseURL: API_BASE_URL,
   withCredentials: true,
-  timeout: 90000, // Render free tier cold starts can take ~1 minute
+  timeout: 240000, // Render free tier cold starts can take ~3-4 minutes
   headers: {
     'Content-Type': 'application/json',
   },
@@ -119,3 +119,10 @@ api.interceptors.response.use(
 );
 
 export default api;
+
+// Fire-and-forget wake-up ping: Render free tier spins the backend down when
+// idle and cold startup takes minutes, so start waking it as soon as a
+// public page loads instead of waiting for the login submit.
+export const wakeBackend = () => {
+  fetch(API_BASE_URL, { method: 'GET' }).catch(() => {});
+};
