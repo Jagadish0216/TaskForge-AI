@@ -169,18 +169,27 @@ export const Dashboard = () => {
   });
 
   // Recharts Data Sets (Using Real Backend Metrics)
+  // Backend summary exposes taskDistribution (not tasksByStatus); fall back to
+  // counting the loaded tasks so the charts never show stale zeros.
+  const statusCounts = summary?.taskDistribution || summary?.tasksByStatus || {};
+  const countByStatus = (status) =>
+    statusCounts[status] ?? upcomingTasks.filter((t) => t.status === status).length;
   const statusData = [
-    { name: 'To Do', value: summary?.tasksByStatus?.TODO || 0, color: '#94a3b8' },
-    { name: 'In Progress', value: summary?.tasksByStatus?.IN_PROGRESS || 0, color: '#3b82f6' },
-    { name: 'In Review', value: summary?.tasksByStatus?.IN_REVIEW || 0, color: '#f59e0b' },
-    { name: 'Done', value: summary?.tasksByStatus?.DONE || completedTasksCount || 0, color: '#10b981' },
+    { name: 'Backlog', value: countByStatus('BACKLOG'), color: '#64748b' },
+    { name: 'To Do', value: countByStatus('TODO'), color: '#94a3b8' },
+    { name: 'In Progress', value: countByStatus('IN_PROGRESS'), color: '#3b82f6' },
+    { name: 'In Review', value: countByStatus('IN_REVIEW'), color: '#f59e0b' },
+    { name: 'Done', value: countByStatus('DONE') || completedTasksCount || 0, color: '#10b981' },
   ];
 
+  const priorityCounts = summary?.tasksByPriority || {};
+  const countByPriority = (priority) =>
+    priorityCounts[priority] ?? upcomingTasks.filter((t) => t.priority === priority).length;
   const priorityData = [
-    { name: 'Low', count: summary?.tasksByPriority?.LOW || 0 },
-    { name: 'Medium', count: summary?.tasksByPriority?.MEDIUM || 0 },
-    { name: 'High', count: summary?.tasksByPriority?.HIGH || 0 },
-    { name: 'Urgent', count: summary?.tasksByPriority?.URGENT || 0 },
+    { name: 'Low', count: countByPriority('LOW') },
+    { name: 'Medium', count: countByPriority('MEDIUM') },
+    { name: 'High', count: countByPriority('HIGH') },
+    { name: 'Urgent', count: countByPriority('URGENT') },
   ];
 
   const containerVariants = {
@@ -451,8 +460,14 @@ export const Dashboard = () => {
                 </div>
               ) : (
                 projects.slice(0, 5).map((p) => {
-                  const tot = p.totalTasks || 0;
-                  const comp = p.completedTasks || 0;
+                  // Project list API has no task counts; derive from loaded tasks.
+                  const projectTasks = upcomingTasks.filter(
+                    (t) => (t.project?.id ?? t.projectId) === p.id
+                  );
+                  const tot = p.totalTasks ?? projectTasks.length;
+                  const comp =
+                    p.completedTasks ??
+                    projectTasks.filter((t) => t.status === 'DONE').length;
                   const pct = tot > 0 ? Math.round((comp / tot) * 100) : 0;
                   return (
                     <div
