@@ -231,7 +231,7 @@ export const Login = () => {
               disabled={loading}
               className="w-full py-2.5 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs rounded-xl shadow-lg shadow-cyan-500/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50 mt-2"
             >
-              {loading ? 'Authenticating...' : 'Sign In'}
+              {loading ? 'Authenticating... (server may take ~1 min to wake)' : 'Sign In'}
               <ArrowRight className="w-4 h-4" />
             </button>
           </form>
