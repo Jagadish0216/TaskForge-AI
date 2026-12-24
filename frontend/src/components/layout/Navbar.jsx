@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Menu, Search, Bell, Sun, Moon, Monitor } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
@@ -14,9 +14,23 @@ export const Navbar = ({ onOpenSidebar }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [showNotifications, setShowNotifications] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
+  const searchInputRef = useRef(null);
 
   useEffect(() => {
     fetchUnreadCount();
+  }, []);
+
+    // ⌘K / Ctrl+K focuses global search from anywhere in the workspace.
+    useEffect(() => {
+    const handleShortcut = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+        searchInputRef.current?.select();
+      }
+    };
+    window.addEventListener('keydown', handleShortcut);
+    return () => window.removeEventListener('keydown', handleShortcut);
   }, []);
 
   const fetchUnreadCount = async () => {
@@ -65,10 +79,18 @@ export const Navbar = ({ onOpenSidebar }) => {
           <form onSubmit={handleSearch} className="relative w-full">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
             <input
+              ref={searchInputRef}
               type="text"
+              aria-label="Search workspace"
               placeholder="Search workspace (tasks, projects, team)..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') {
+                  setSearchQuery('');
+                  e.currentTarget.blur();
+                }
+              }}
               className="w-full pl-10 pr-12 py-2 bg-slate-100 dark:bg-slate-800/80 border border-transparent rounded-xl text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:bg-white dark:focus:bg-slate-900 focus:border-blue-500 focus:outline-none transition-all"
             />
             <span className="hidden sm:block absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-mono text-slate-400 bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded">
