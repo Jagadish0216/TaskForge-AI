@@ -10,6 +10,7 @@ import com.taskforge.module.project.repository.ProjectMessageRepository;
 import com.taskforge.module.project.repository.ProjectRepository;
 import com.taskforge.module.user.entity.User;
 import com.taskforge.module.user.repository.UserRepository;
+import com.taskforge.security.ProjectAuthorizationService;
 import com.taskforge.security.SecurityUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,15 +23,18 @@ public class ProjectMessageService {
     private final ProjectMessageRepository projectMessageRepository;
     private final ProjectRepository projectRepository;
     private final UserRepository userRepository;
+    private final ProjectAuthorizationService authorizationService;
 
     public ProjectMessageService(
             ProjectMessageRepository projectMessageRepository,
             ProjectRepository projectRepository,
-            UserRepository userRepository
+            UserRepository userRepository,
+            ProjectAuthorizationService authorizationService
     ) {
         this.projectMessageRepository = projectMessageRepository;
         this.projectRepository = projectRepository;
         this.userRepository = userRepository;
+        this.authorizationService = authorizationService;
     }
 
     private User getAuthenticatedUser() {
@@ -44,6 +48,7 @@ public class ProjectMessageService {
     public List<ProjectMessageResponse> getMessages(Long projectId) {
         Project project = projectRepository.findById(projectId)
                 .orElseThrow(() -> new ResourceNotFoundException("Project not found: " + projectId));
+        authorizationService.verifyProjectReadAccess(project, getAuthenticatedUser());
 
         return projectMessageRepository.findByProjectOrderByCreatedAtAsc(project).stream()
                 .map(this::mapToResponse)
@@ -55,6 +60,7 @@ public class ProjectMessageService {
         Project project = projectRepository.findById(projectId)
                 .orElseThrow(() -> new ResourceNotFoundException("Project not found: " + projectId));
         User sender = getAuthenticatedUser();
+        authorizationService.verifyProjectWriteAccess(project, sender);
 
         ProjectMessage msg = new ProjectMessage(project, sender, request.message());
         ProjectMessage saved = projectMessageRepository.save(msg);
