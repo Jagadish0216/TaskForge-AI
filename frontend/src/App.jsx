@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider } from './context/AuthContext';
@@ -7,45 +8,45 @@ import ProtectedRoute from './components/layout/ProtectedRoute';
 import MainLayout from './components/layout/MainLayout';
 
 import LandingPage from './pages/LandingPage';
-import Login from './pages/Login';
-import Register from './pages/Register';
-import ForgotPassword from './pages/ForgotPassword';
-import ResetPassword from './pages/ResetPassword';
-import VerifyEmail from './pages/VerifyEmail';
-import Onboarding from './pages/Onboarding';
-import Dashboard from './pages/Dashboard';
-import AiWorkspace from './pages/AiWorkspace';
+const Login = lazy(() => import('./pages/Login'));
+const Register = lazy(() => import('./pages/Register'));
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
+const ResetPassword = lazy(() => import('./pages/ResetPassword'));
+const VerifyEmail = lazy(() => import('./pages/VerifyEmail'));
+const Onboarding = lazy(() => import('./pages/Onboarding'));
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const AiWorkspace = lazy(() => import('./pages/AiWorkspace'));
 import AiErrorBoundary from './components/common/AiErrorBoundary';
-import Projects from './pages/Projects';
-import ProjectDetails from './pages/ProjectDetails';
-import Tasks from './pages/Tasks';
-import TaskDetails from './pages/TaskDetails';
-import CalendarPage from './pages/Calendar';
-import Reports from './pages/Reports';
-import NotificationsPage from './pages/Notifications';
-import Profile from './pages/Profile';
-import Settings from './pages/Settings';
-import SearchPage from './pages/Search';
-import Workspace from './pages/Workspace';
-import Team from './pages/Team';
-import ActivityCenter from './pages/ActivityCenter';
-import NotFound from './pages/NotFound';
+const Projects = lazy(() => import('./pages/Projects'));
+const ProjectDetails = lazy(() => import('./pages/ProjectDetails'));
+const Tasks = lazy(() => import('./pages/Tasks'));
+const TaskDetails = lazy(() => import('./pages/TaskDetails'));
+const CalendarPage = lazy(() => import('./pages/Calendar'));
+const Reports = lazy(() => import('./pages/Reports'));
+const NotificationsPage = lazy(() => import('./pages/Notifications'));
+const Profile = lazy(() => import('./pages/Profile'));
+const Settings = lazy(() => import('./pages/Settings'));
+const SearchPage = lazy(() => import('./pages/Search'));
+const Workspace = lazy(() => import('./pages/Workspace'));
+const Team = lazy(() => import('./pages/Team'));
+const ActivityCenter = lazy(() => import('./pages/ActivityCenter'));
+const NotFound = lazy(() => import('./pages/NotFound'));
 
 // Admin imports
 import AdminRoute from './components/layout/AdminRoute';
 import AdminLayout from './components/layout/AdminLayout';
-import AdminDashboard from './pages/AdminDashboard';
-import AdminUsers from './pages/AdminUsers';
-import AdminProjects from './pages/AdminProjects';
-import AdminTasks from './pages/AdminTasks';
-import AdminTeams from './pages/AdminTeams';
-import AdminReports from './pages/AdminReports';
-import AdminAnalytics from './pages/AdminAnalytics';
-import AdminAuditLogs from './pages/AdminAuditLogs';
-import AdminSystemSettings from './pages/AdminSystemSettings';
-import AdminAnnouncements from './pages/AdminAnnouncements';
-import AdminAiUsage from './pages/AdminAiUsage';
-import AdminProfile from './pages/AdminProfile';
+const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
+const AdminUsers = lazy(() => import('./pages/AdminUsers'));
+const AdminProjects = lazy(() => import('./pages/AdminProjects'));
+const AdminTasks = lazy(() => import('./pages/AdminTasks'));
+const AdminTeams = lazy(() => import('./pages/AdminTeams'));
+const AdminReports = lazy(() => import('./pages/AdminReports'));
+const AdminAnalytics = lazy(() => import('./pages/AdminAnalytics'));
+const AdminAuditLogs = lazy(() => import('./pages/AdminAuditLogs'));
+const AdminSystemSettings = lazy(() => import('./pages/AdminSystemSettings'));
+const AdminAnnouncements = lazy(() => import('./pages/AdminAnnouncements'));
+const AdminAiUsage = lazy(() => import('./pages/AdminAiUsage'));
+const AdminProfile = lazy(() => import('./pages/AdminProfile'));
 
 export function App() {
   return (
@@ -67,6 +68,7 @@ export function App() {
             }}
           />
 
+          <Suspense fallback={<div className="min-h-screen flex items-center justify-center text-sm text-slate-500">Loading…</div>}>
           <Routes>
             {/* Public SaaS Landing Page */}
             <Route path="/" element={<LandingPage />} />
@@ -129,6 +131,7 @@ export function App() {
             {/* 404 Route */}
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </Suspense>
         </AuthProvider>
       </ThemeProvider>
     </Router>
