@@ -11,14 +11,15 @@ export const TaskCard = ({
   isOverlay = false,
   isDraggable = true,
 }) => {
-  if (!task) return null;
-
   // dnd-kit draggable hook (only active when not rendering inside DragOverlay and isDraggable is true)
+  // Hooks must run unconditionally, so guard against a missing task inside the hook config.
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
-    id: `task-${task.id}`,
+    id: task ? `task-${task.id}` : 'task-missing',
     data: { task },
-    disabled: !isDraggable || isOverlay,
+    disabled: !task || !isDraggable || isOverlay,
   });
+
+  if (!task) return null;
 
   const style = transform
     ? {
