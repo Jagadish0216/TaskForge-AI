@@ -29,6 +29,7 @@ import com.taskforge.module.user.repository.RoleRepository;
 import com.taskforge.module.user.repository.UserRepository;
 import com.taskforge.module.user.service.UserService;
 import com.taskforge.security.SecurityUtils;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.data.domain.Page;
@@ -78,6 +79,7 @@ public class AdminController {
     private final ProjectMapper projectMapper;
     private final TaskMapper taskMapper;
     private final ActivityMapper activityMapper;
+    private final PasswordEncoder passwordEncoder;
 
     public AdminController(
             UserRepository userRepository,
@@ -97,7 +99,8 @@ public class AdminController {
             UserMapper userMapper,
             ProjectMapper projectMapper,
             TaskMapper taskMapper,
-            ActivityMapper activityMapper
+            ActivityMapper activityMapper,
+            PasswordEncoder passwordEncoder
     ) {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
@@ -117,6 +120,7 @@ public class AdminController {
         this.projectMapper = projectMapper;
         this.taskMapper = taskMapper;
         this.activityMapper = activityMapper;
+        this.passwordEncoder = passwordEncoder;
     }
 
     private User getAuthenticatedUser() {
@@ -358,7 +362,7 @@ public class AdminController {
             throw new IllegalArgumentException("Password must be at least 6 characters long");
         }
 
-        user.setPassword(newPassword);
+        user.setPassword(passwordEncoder.encode(newPassword));
         userRepository.save(user);
 
         activityService.recordActivity(
