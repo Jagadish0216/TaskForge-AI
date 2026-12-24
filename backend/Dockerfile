@@ -3,13 +3,14 @@
 FROM maven:3.9.6-eclipse-temurin-17 AS builder
 WORKDIR /app
 
-# Cache dependencies
+# Copy build file and source, then package in one Maven run.
+# (dependency:go-offline is intentionally not used: it resolves extra
+# plugin/reporting dependencies and is a common point of failure on
+# memory-constrained builders such as Render's free tier.)
 COPY pom.xml .
-RUN mvn dependency:go-offline -B
-
-# Copy source code and compile package
 COPY src ./src
-RUN mvn clean package -DskipTests
+ENV MAVEN_OPTS="-Xmx512m"
+RUN mvn -B clean package -DskipTests
 
 # Stage 2: Minimal runtime image using Eclipse Temurin JRE 17
 FROM eclipse-temurin:17-jre-jammy
