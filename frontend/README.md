@@ -1,16 +1,23 @@
-# React + Vite
+# TaskForge AI — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React 19 + Vite 8 single-page app (Tailwind CSS 4, React Router 7, dnd-kit, Recharts).
+Routes are code-split with `React.lazy`; only the landing page ships in the initial chunk.
 
-Currently, two official plugins are available:
+## Run locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Requires Node 20.19+ (Vite 8).
 
-## React Compiler
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # production build
+npm run lint       # oxlint
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Configuration
 
-## Expanding the Oxlint configuration
+| Variable | Purpose |
+|---|---|
+| `VITE_API_BASE_URL` | Backend API base, e.g. `http://localhost:8080/api/v1` |
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+See the [root README](../README.md) for architecture, demo accounts and deployment.
