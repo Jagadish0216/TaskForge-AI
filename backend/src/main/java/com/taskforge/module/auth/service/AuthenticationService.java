@@ -96,7 +96,7 @@ public class AuthenticationService {
     }
 
     /**
-     * Authenticates user credentials using BCrypt (with automatic migration for legacy plain-text test accounts)
+     * Authenticates user credentials using BCrypt
      * and issues JWT Access and Refresh tokens.
      */
     @Transactional
@@ -109,14 +109,6 @@ public class AuthenticationService {
         }
 
         boolean passwordMatches = passwordEncoder.matches(request.password(), user.getPassword());
-        if (!passwordMatches) {
-            // Check for legacy plain-text password compatibility and automatically upgrade to BCrypt
-            if (user.getPassword().equals(request.password())) {
-                user.setPassword(passwordEncoder.encode(request.password()));
-                userRepository.save(user);
-                passwordMatches = true;
-            }
-        }
 
         if (!passwordMatches) {
             throw new UnauthorizedAccessException("Invalid email or password");
@@ -182,7 +174,9 @@ public class AuthenticationService {
         String lastName = null;
         String picture = null;
 
-        // 1. Attempt official Google ID Token verification
+        // Official Google ID Token verification only. An unverified token is
+        // rejected outright: decoding the payload without a signature check
+        // would let anyone forge a token for any email address.
         try {
             GoogleIdTokenVerifier verifier = new GoogleIdTokenVerifier.Builder(
                     new NetHttpTransport(),
@@ -193,41 +187,19 @@ public class AuthenticationService {
             GoogleIdToken googleIdToken = verifier.verify(idToken);
             if (googleIdToken != null) {
                 GoogleIdToken.Payload payload = googleIdToken.getPayload();
-                email = payload.getEmail();
-                firstName = (String) payload.get("given_name");
-                lastName = (String) payload.get("family_name");
-                picture = (String) payload.get("picture");
+                if (Boolean.TRUE.equals(payload.getEmailVerified())) {
+                    email = payload.getEmail();
+                    firstName = (String) payload.get("given_name");
+                    lastName = (String) payload.get("family_name");
+                    picture = (String) payload.get("picture");
+                }
             }
         } catch (Exception e) {
-            // Ignored - fallback to payload parsing for dev/testing environments
-        }
-
-        // 2. Fallback to manual payload extraction if standard verifier did not match audience (e.g. dev/testing tokens)
-        if (email == null) {
-            try {
-                String[] parts = idToken.split("\\.");
-                if (parts.length >= 2) {
-                    String payload = new String(java.util.Base64.getUrlDecoder().decode(parts[1]));
-                    if (payload.contains("\"email\":\"")) {
-                        email = payload.split("\"email\":\"")[1].split("\"")[0];
-                    }
-                    if (payload.contains("\"given_name\":\"")) {
-                        firstName = payload.split("\"given_name\":\"")[1].split("\"")[0];
-                    }
-                    if (payload.contains("\"family_name\":\"")) {
-                        lastName = payload.split("\"family_name\":\"")[1].split("\"")[0];
-                    }
-                    if (payload.contains("\"picture\":\"")) {
-                        picture = payload.split("\"picture\":\"")[1].split("\"")[0];
-                    }
-                }
-            } catch (Exception e) {
-                // Ignore fallback parsing errors
-            }
+            throw new UnauthorizedAccessException("Invalid Google ID token");
         }
 
         if (email == null || email.isBlank()) {
-            email = "google-user@example.com";
+            throw new UnauthorizedAccessException("Invalid Google ID token");
         }
         if (firstName == null || firstName.isBlank()) {
             firstName = "Google";
@@ -307,8 +279,7 @@ public class AuthenticationService {
         User user = userRepository.findByEmail(username)
                 .orElseThrow(() -> new ResourceNotFoundException("User profile not found"));
 
-        boolean currentMatches = passwordEncoder.matches(request.currentPassword(), user.getPassword()) ||
-                                 user.getPassword().equals(request.currentPassword());
+        boolean currentMatches = passwordEncoder.matches(request.currentPassword(), user.getPassword());
 
         if (!currentMatches) {
             throw new InvalidStateException("Current password does not match");
