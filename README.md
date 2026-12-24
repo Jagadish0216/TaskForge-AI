@@ -1,12 +1,12 @@
 # TaskForge AI — Engineering Project Management Workspace
 
-> An enterprise-grade, full-stack project management platform with dynamic Kanban boards, fine-grained RBAC, workspace analytics, and Google Gemini AI integration.
+> A full-stack project management platform with dynamic Kanban boards, fine-grained RBAC, workspace analytics, and Google Gemini AI integration.
 
 [![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.3.4-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
-[![React](https://img.shields.io/badge/React-18.2-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
-[![Java](https://img.shields.io/badge/Java-21-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](https://www.oracle.com/java/)
+[![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
+[![Java](https://img.shields.io/badge/Java-17-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](https://www.oracle.com/java/)
 [![JWT Authentication](https://img.shields.io/badge/Security-JWT_HMAC--SHA512-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white)](https://jwt.io/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](LICENSE)
 
 ---
@@ -16,6 +16,8 @@
 - **Live Web Application**: [https://taskforge-ai-psi.vercel.app/](https://taskforge-ai-psi.vercel.app/)
 - **Live Production API**: [https://taskforge-ai-k0ll.onrender.com/api/v1](https://taskforge-ai-k0ll.onrender.com/api/v1)
 - **GitHub Repository**: [https://github.com/Jagadish0216/TaskForge-AI](https://github.com/Jagadish0216/TaskForge-AI)
+
+> **Note on the live demo:** the backend runs on a free tier that sleeps when idle, so the first login after a quiet period can take 2–4 minutes while it wakes up. The login page pings the backend on load to start the wake-up early.
 
 ---
 
@@ -127,7 +129,7 @@ TaskForge AI is structured as a decoupled N-tier application.
 
 ```mermaid
 graph TD
-    Client[React 18 Frontend / Vite] -->|HTTPS / Bearer JWT| Security[Spring Security Filter Chain]
+    Client[React 19 Frontend / Vite] -->|HTTPS / Bearer JWT| Security[Spring Security Filter Chain]
 
     subgraph Spring Boot 3.3.4 Backend
         Security --> AuthFilter[JwtAuthenticationFilter]
@@ -148,7 +150,7 @@ graph TD
     end
 
     subgraph Storage & External API
-        Repositories --> Database[(MySQL 8.0 / Aiven Cloud)]
+        Repositories --> Database[(MySQL / TiDB Cloud)]
         AIModule -->|REST POST| GeminiAPI[Google Gemini API]
     end
 ```
@@ -160,12 +162,12 @@ graph TD
 | Domain | Technology | Description |
 | :--- | :--- | :--- |
 | **Backend Framework** | Spring Boot 3.3.4 | Core REST services, Dependency Injection, JPA Auditing |
-| **Language & JDK** | Java 21 / OpenJDK | Modern LTS Java runtime environment |
+| **Language & JDK** | Java 17 / OpenJDK | Modern LTS Java runtime environment |
 | **Security & Auth** | Spring Security & JJWT 0.12.6 | Stateless JWT Access/Refresh tokens, BCrypt hashing |
-| **Frontend Framework** | React 18.2 | SPA architecture built with Vite 5 |
-| **Styling & UI** | Tailwind CSS 3.4 | Custom "Engineering Control Surface" design system |
+| **Frontend Framework** | React 19 | SPA architecture built with Vite 8, route-level code splitting |
+| **Styling & UI** | Tailwind CSS 4 | Custom "Engineering Control Surface" design system |
 | **Icons & Charts** | Lucide React & Recharts | Technical vector icon suite and interactive charts |
-| **Database Layer** | MySQL 8.0 / H2 | Relational database (Aiven MySQL in prod, H2 in dev) |
+| **Database Layer** | MySQL 8.0 / H2 | Relational database (TiDB Cloud Starter, MySQL-compatible, in prod; H2 in dev) |
 | **AI Processing** | Google Gemini API | `gemini-3.8-flash`, `gemini-3.7-flash`, `gemini-3.5-flash-lite` |
 
 ---
@@ -215,8 +217,8 @@ Use these pre-configured portfolio accounts for live evaluation:
 # Navigate to backend
 cd backend
 
-# Execute unit & integration test suite (77 tests)
-./mvnw.cmd clean test
+# Execute backend unit test suite
+./mvnw clean test   # Windows: .\mvnw.cmd clean test
 
 # Launch with in-memory H2 profile & demo seed
 ./mvnw.cmd spring-boot:run "-Dspring-boot.run.jvmArguments=-Dspring.profiles.active=local,h2 -Dapp.seed-demo-data=true"
@@ -276,7 +278,7 @@ TaskForge-AI/
 │   │       └── admin/                   # Platform Administration
 │   └── pom.xml
 │
-├── frontend/                            # React 18 + Vite Frontend
+├── frontend/                            # React 19 + Vite Frontend
 │   ├── src/
 │   │   ├── components/                  # Technical Card, Sidebar, Modal Components
 │   │   ├── context/                     # AuthContext State
@@ -298,15 +300,15 @@ TaskForge-AI/
 
 ## 🧪 Testing
 
-TaskForge AI includes a comprehensive unit and integration test suite covering security, services, repositories, and AI providers.
+TaskForge AI includes a backend unit test suite (Mockito) covering services and project authorization. There are no frontend tests yet.
 
 ```bash
 cd backend
-./mvnw.cmd clean test
+./mvnw clean test   # Windows: .\mvnw.cmd clean test
 ```
 
-- **Test Suite Count**: 77 Tests across 12 Test Classes.
-- **Coverage Areas**: JWT token generation, DataInitializer idempotency, intent detection, project authorization, analytics calculation, and Gemini provider retries.
+- **Test Suite Count**: 54 test methods across 12 test classes.
+- **Coverage Areas**: DataInitializer idempotency, intent detection, project authorization, analytics calculation, and service logic.
 
 ---
 
@@ -314,7 +316,7 @@ cd backend
 
 - **Frontend Deployment**: Deployed on **Vercel** (`https://taskforge-ai-psi.vercel.app/`).
 - **Backend Deployment**: Deployed on **Render** as a Spring Boot containerized service (`https://taskforge-ai-k0ll.onrender.com/api/v1`).
-- **Database**: Dedicated **Aiven MySQL 8.0** managed cloud database instance.
+- **Database**: **TiDB Cloud Starter** (MySQL-compatible) database.
 
 ---
 
@@ -327,12 +329,12 @@ Detailed capture requirements and portfolio presentation previews are documented
 ## 🗺️ Roadmap
 
 - [x] Initial Spring Boot REST API & JWT security architecture
-- [x] React 18 Kanban board & executive dashboard
+- [x] React Kanban board & executive dashboard
 - [x] Gemini AI integration & structured JSON sprint planner
 - [x] DataInitializer idempotency & production portfolio data seed
-- [x] Production deployment to Render, Vercel, and Aiven MySQL
-- [ ] WebSocket-based real-time Kanban card movement synchronization
-- [ ] Enterprise SAML / SSO integration
+- [x] Production deployment to Render, Vercel, and TiDB Cloud
+- [ ] Frontend tests and broader backend integration tests
+- [ ] Batch endpoint for applying AI-planned tasks atomically
 
 ---
 

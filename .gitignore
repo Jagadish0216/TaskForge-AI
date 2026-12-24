@@ -30,3 +30,10 @@ backend/uploads/
 # OS
 .DS_Store
 Thumbs.db
+# Build output / local artifacts
+**/bin/
+*.class
+*.db
+backend/uploads/
+.env.*
+!.env.example
