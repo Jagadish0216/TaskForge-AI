@@ -40,7 +40,7 @@ export const getAvatarUrl = (avatarUrl) => {
   if (avatarUrl.startsWith('http')) {
     return avatarUrl;
   }
-  const apiRoot = import.meta.env.VITE_API_URL || 'http://localhost:8080/api/v1';
+  const apiRoot = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL || 'http://localhost:8080/api/v1';
   let path = avatarUrl;
   if (path.startsWith('/api/v1')) {
     path = path.substring(7);
