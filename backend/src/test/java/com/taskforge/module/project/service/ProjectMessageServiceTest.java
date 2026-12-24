@@ -10,6 +10,7 @@ import com.taskforge.module.project.repository.ProjectMessageRepository;
 import com.taskforge.module.project.repository.ProjectRepository;
 import com.taskforge.module.user.entity.User;
 import com.taskforge.module.user.repository.UserRepository;
+import com.taskforge.security.ProjectAuthorizationService;
 import com.taskforge.security.SecurityUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -37,10 +38,13 @@ class ProjectMessageServiceTest {
     @Mock
     private UserRepository userRepository;
 
+    @Mock
+    private ProjectAuthorizationService authorizationService;
+
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
-        projectMessageService = new ProjectMessageService(projectMessageRepository, projectRepository, userRepository);
+        projectMessageService = new ProjectMessageService(projectMessageRepository, projectRepository, userRepository, authorizationService);
     }
 
     @Test
