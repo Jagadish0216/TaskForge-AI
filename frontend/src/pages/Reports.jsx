@@ -52,10 +52,10 @@ export const Reports = () => {
   if (loading) return <LoadingSpinner fullScreen />;
 
   const statusData = [
-    { name: 'To Do', value: summary?.tasksByStatus?.TODO || 4, color: '#94a3b8' },
-    { name: 'In Progress', value: summary?.tasksByStatus?.IN_PROGRESS || 6, color: '#3b82f6' },
-    { name: 'In Review', value: summary?.tasksByStatus?.IN_REVIEW || 2, color: '#f59e0b' },
-    { name: 'Done', value: summary?.tasksByStatus?.DONE || 8, color: '#10b981' },
+    { name: 'To Do', value: summary?.tasksByStatus?.TODO ?? 0, color: '#94a3b8' },
+    { name: 'In Progress', value: summary?.tasksByStatus?.IN_PROGRESS ?? 0, color: '#3b82f6' },
+    { name: 'In Review', value: summary?.tasksByStatus?.IN_REVIEW ?? 0, color: '#f59e0b' },
+    { name: 'Done', value: summary?.tasksByStatus?.DONE ?? 0, color: '#10b981' },
   ];
 
   const safeProjects = Array.isArray(projects) ? projects : [];

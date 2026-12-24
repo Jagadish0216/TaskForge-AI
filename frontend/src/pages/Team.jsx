@@ -94,6 +94,16 @@ export const Team = () => {
     }
   };
 
+  const handleAcceptInvite = async (id) => {
+    try {
+      await projectService.acceptInvitation(id);
+      toast.success('Invitation accepted');
+      fetchInvitations();
+    } catch (err) {
+      toast.error('Failed to accept invitation');
+    }
+  };
+
   const handleRejectInvite = async (id) => {
     try {
       await projectService.rejectInvitation(id);
@@ -332,6 +342,14 @@ export const Team = () => {
                     <h4 className="font-bold text-slate-900 dark:text-slate-100">{i.projectName || 'Project Invitation'}</h4>
                     <span className="text-[10px] text-slate-400 font-mono">Role: {i.role}</span>
                   </div>
+                  <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleAcceptInvite(i.id)}
+                    className="px-3 py-1 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 rounded-lg text-xs font-semibold hover:bg-emerald-100 cursor-pointer"
+                  >
+                    Accept
+                  </button>
                   <button
                     type="button"
                     onClick={() => handleRejectInvite(i.id)}
@@ -339,6 +357,7 @@ export const Team = () => {
                   >
                     Decline
                   </button>
+                  </div>
                 </div>
               ))}
             </div>
