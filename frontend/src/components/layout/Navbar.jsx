@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Menu, Search, Bell, Sun, Moon, Monitor } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
@@ -14,23 +14,9 @@ export const Navbar = ({ onOpenSidebar }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [showNotifications, setShowNotifications] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
-  const searchInputRef = useRef(null);
 
   useEffect(() => {
     fetchUnreadCount();
-  }, []);
-
-    // ⌘K / Ctrl+K focuses global search from anywhere in the workspace.
-    useEffect(() => {
-    const handleShortcut = (e) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        searchInputRef.current?.focus();
-        searchInputRef.current?.select();
-      }
-    };
-    window.addEventListener('keydown', handleShortcut);
-    return () => window.removeEventListener('keydown', handleShortcut);
   }, []);
 
   const fetchUnreadCount = async () => {
@@ -79,7 +65,6 @@ export const Navbar = ({ onOpenSidebar }) => {
           <form onSubmit={handleSearch} className="relative w-full">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
             <input
-              ref={searchInputRef}
               type="text"
               aria-label="Search workspace"
               placeholder="Search workspace (tasks, projects, team)..."
