@@ -8,9 +8,10 @@ WORKDIR /app
 # plugin/reporting dependencies and is a common point of failure on
 # memory-constrained builders such as Render's free tier.)
 COPY pom.xml .
+COPY settings.xml .
 COPY src ./src
 ENV MAVEN_OPTS="-Xmx512m"
-RUN mvn -B clean package -DskipTests
+RUN mvn -B -s settings.xml clean package -DskipTests
 
 # Stage 2: Minimal runtime image using Eclipse Temurin JRE 17
 FROM eclipse-temurin:17-jre-jammy
