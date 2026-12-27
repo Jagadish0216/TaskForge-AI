@@ -1,4 +1,4 @@
-export const LoadingSpinner = ({ size = 'md', fullScreen = false }) => {
+export const LoadingSpinner = ({ size = 'md', fullScreen = false, label = 'Loading' }) => {
   const sizeClasses = {
     sm: 'w-4 h-4 border-2',
     md: 'w-8 h-8 border-3',
@@ -7,13 +7,13 @@ export const LoadingSpinner = ({ size = 'md', fullScreen = false }) => {
 
   const spinner = (
     <div
-      className={`${sizeClasses[size]} border-blue-600 dark:border-blue-400 border-t-transparent rounded-full animate-spin`}
+      aria-hidden="true" className={`${sizeClasses[size]} border-blue-600 dark:border-blue-400 border-t-transparent rounded-full animate-spin motion-reduce:animate-none`}
     />
   );
 
   if (fullScreen) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950">
+      <div role="status" aria-label={label} className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950">
         <div className="flex flex-col items-center gap-3">
           {spinner}
           <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 tracking-wide uppercase">
@@ -24,11 +24,11 @@ export const LoadingSpinner = ({ size = 'md', fullScreen = false }) => {
     );
   }
 
-  return <div className="flex items-center justify-center p-4">{spinner}</div>;
+  return <div role="status" aria-label={label} className="flex items-center justify-center p-4">{spinner}</div>;
 };
 
 export const SkeletonCard = () => (
-  <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-4 animate-pulse">
+  <div aria-hidden="true" className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-4 animate-pulse motion-reduce:animate-none">
     <div className="flex items-center justify-between">
       <div className="flex items-center gap-3">
         <div className="w-10 h-10 rounded-xl bg-slate-200 dark:bg-slate-800" />
@@ -48,7 +48,7 @@ export const SkeletonCard = () => (
 );
 
 export const SkeletonText = ({ lines = 3, className = '' }) => (
-  <div className={`space-y-2 animate-pulse ${className}`}>
+  <div aria-hidden="true" className={`space-y-2 animate-pulse motion-reduce:animate-none ${className}`}>
     {Array.from({ length: lines }).map((_, i) => (
       <div
         key={i}
@@ -60,7 +60,7 @@ export const SkeletonText = ({ lines = 3, className = '' }) => (
 );
 
 export const SkeletonRow = () => (
-  <div className="flex items-center justify-between p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800/80 animate-pulse">
+  <div aria-hidden="true" className="flex items-center justify-between p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800/80 animate-pulse motion-reduce:animate-none">
     <div className="flex items-center gap-3">
       <div className="w-8 h-8 rounded-lg bg-slate-200 dark:bg-slate-800" />
       <div className="space-y-1.5">
